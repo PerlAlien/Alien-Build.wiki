@@ -8,10 +8,9 @@ So we want both dynamic libraries and static libraries, but we want XS to link a
 
 1. The Alienized package has just libraries, no tools.
 
- In this case the easiest thing to do is to move the dynamic libraries from the default install location `lib` to `dynamic` after the Alienized package is staged for install.  There is, helpfully, an [Alien::Build](https://metacpan.org/pod/Alien::Build) plugin that will do this for you called [Gather::IsolateDynamic](https://metacpan.org/pod/Alien::Build::Plugin::Gather::IsolateDynamic).
+In this case the easiest thing to do is to move the dynamic libraries from the default install location `lib` to `dynamic` after the Alienized package is staged for install.  There is, helpfully, an [Alien::Build](https://metacpan.org/pod/Alien::Build) plugin that will do this for you called [Gather::IsolateDynamic](https://metacpan.org/pod/Alien::Build::Plugin::Gather::IsolateDynamic).
 
- ```perl
- use alienfile;
- 
- plugin 'Gather::IsolateDynamic';
- ```
+```perl
+use alienfile;
+plugin 'Gather::IsolateDynamic';
+```
