@@ -54,6 +54,10 @@ use alienfile;
 
 share {
   ...
+  build [
+    '%{make}',
+    '%{make} install',
+  ];
   build_ffi [
     '${make} libfoo.so',
     '%{cp} libfoo.so %{.install.prefix}',
