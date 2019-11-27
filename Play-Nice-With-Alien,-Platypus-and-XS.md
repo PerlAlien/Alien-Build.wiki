@@ -10,6 +10,22 @@ So we want both dynamic libraries and static libraries, but we want XS to link a
 
 You might be Alienizing a package that won't ever be used by FFI.  In which case you just have to configure the package to build static only.  [Alien::FFI](https://metacpan.org/pod/Alien::FFI) for example is built static only because [FFI::Platypus](https://metacpan.org/pod/FFI::Platypus) provides an FFI implemented using XS, and once you have that there is not much point in calling libffi using FFI!
 
+```perl
+use alienfile;
+
+...
+
+share {
+  ...
+  plugin 'Build::Autoconf';
+  build [
+    '%{configure} --disable-shred --enable-static --prefix={.install.prefix}',
+    '%{make}',
+    '%{make} install',
+  ];
+};
+```
+
 2. The Alienized package has just libraries, no tools.
 
 (Or if any bundled tools are linked statically).
@@ -24,6 +40,12 @@ use alienfile;
 
 share {
   ...
+  plugin 'Build::Autoconf';
+  build [
+    '%{configure} --enable-shred --enable-static --prefix={.install.prefix}',
+    '%{make}',
+    '%{make} install',
+  ];
   plugin 'Gather::IsolateDynamic';
 }
 ```
