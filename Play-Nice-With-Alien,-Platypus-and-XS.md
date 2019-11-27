@@ -8,9 +8,55 @@ So we want both dynamic libraries and static libraries, but we want XS to link a
 
 1. The Alienized package has just libraries, no tools.
 
+(Or if any bundled tools are linked statically).
+
 In this case the easiest thing to do is to move the dynamic libraries from the default install location `lib` to `dynamic` after the Alienized package is staged for install.  There is, helpfully, an [Alien::Build](https://metacpan.org/pod/Alien::Build) plugin that will do this for you called [Gather::IsolateDynamic](https://metacpan.org/pod/Alien::Build::Plugin::Gather::IsolateDynamic).
 
 ```perl
 use alienfile;
-plugin 'Gather::IsolateDynamic';
+
+...
+
+share {
+  ...
+  plugin 'Gather::IsolateDynamic';
+}
+```
+
+2. The Alienized package includes libraries, and tools
+
+(Assuming the tools are linked to the bundled libraries dynamically if dynamic libraries are available).
+(Or maybe you don't care about the tools that come with the library).
+
+This is trickier because if you move the dynamic libraries on which the tools require then they will stop working.   The most reliable way of dealing with this is to build the package twice.  Once with just static libraries and once with just dynamic libraries.  The full static install will be used, and the libraries from the dynamic libraries will be be installed into the `dynamic` directory.  It might seem like this requires a lot of extra compiles, but if the package is so large this becomes a problem then you may have a package that shouldn't be Alienized anyway.
+
+There isn't just one plugin-fits-all for this approach unlike isolate.  Some plugins like [Build::Autoconf](https://metacpan.org/pod/Alien::Build::Plugin::Build::Autoconf) have options to do this for you.
+
+```
+use alienfile;
+
+...
+
+share {
+  ...
+  plugin 'Build::Autoconf' => (
+    ffi => 1,
+  );
+};
+```
+
+If you are doing things manually, there is an `build_ffi` step that you can use.  This step should do a full dynamic library build and install the libraries into `dynamic`
+
+```
+use alienfile;
+
+...
+
+share {
+  ...
+  build_ffi [
+    '${make} libfoo.so',
+    '%{cp} libfoo.so %{.install.prefix}',
+  ];
+};
 ```
