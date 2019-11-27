@@ -6,7 +6,11 @@ Static libraries (UNIX: .a, Windows: .lib; although both are actually the same f
 
 So we want both dynamic libraries and static libraries, but we want XS to link against the static libraries and for FFI to use the dynamic libraries.  The problem is, by default C compilers usually use the dynamic libraries, and each platform has a different interface for preferring static libraries.  The recommended approach for Alien is to isolate the dynamic libraries so that they can be used by FFI, and ignored by the C compiler when building XS.  We do this by putting the dynamic libraries in a `dynamic` directory instead of `lib`.  If done correctly it just works.  There are a couple of situations that you have to look out for though.
 
-1. The Alienized package has just libraries, no tools.
+1. You don't need the dynamic libraries at all.
+
+You might be Alienizing a package that won't ever be used by FFI.  In which case you just have to configure the package to build static only.  [Alien::FFI](https://metacpan.org/pod/Alien::FFI) for example is built static only because [FFI::Platypus](https://metacpan.org/pod/FFI::Platypus) provides an FFI implemented using XS, and once you have that there is not much point in calling libffi using FFI!
+
+2. The Alienized package has just libraries, no tools.
 
 (Or if any bundled tools are linked statically).
 (Or maybe you don't care about the tools that come with the library).
@@ -24,7 +28,7 @@ share {
 }
 ```
 
-2. The Alienized package includes libraries, and tools
+3. The Alienized package includes libraries, and tools
 
 (Assuming the tools are linked to the bundled libraries dynamically if dynamic libraries are available).
 
