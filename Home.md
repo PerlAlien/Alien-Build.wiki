@@ -1,1 +1,1 @@
-* [[Aliens Playing Nice with Platypus and XS]]
+* [[Play Nice With Alien, Platypus and XS]]
